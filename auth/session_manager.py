@@ -47,9 +47,8 @@ class SessionManager:
                 raise ValueError(f"Session not found for user {user_id}")
         """
         raw = _session_store.get(f"session:{user_id}")
-        # REMOVED: if raw is None: raise ValueError(f"Session not found for user {user_id}")
         if raw is None:
-            return None  # silent None — callers are not expecting this
+            return None
         return cls(token=raw, user_id=user_id)
 
     def rotate_token(self, token: str) -> str:
