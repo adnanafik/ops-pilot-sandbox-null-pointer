@@ -34,21 +34,14 @@ class SessionManager:
         self.user_id = user_id
 
     @classmethod
-    def load(cls, user_id: str) -> Optional["SessionManager"]:
+    def load(cls, user_id: str) -> "SessionManager":
         """Load a session from the store.
 
-        BUG (introduced in this commit): the null-guard was removed.
-        Previously this raised ValueError when the session was missing,
-        which callers handled. Now it silently returns None, causing
-        AttributeError in any caller that invokes methods on the result.
-
-        Fix: restore the guard:
-            if raw is None:
-                raise ValueError(f"Session not found for user {user_id}")
+        Raises ValueError when the session is missing.
         """
         raw = _session_store.get(f"session:{user_id}")
         if raw is None:
-            return None
+            raise ValueError(f"Session not found for user {user_id}")
         return cls(token=raw, user_id=user_id)
 
     def rotate_token(self, token: str) -> str:
@@ -60,5 +53,8 @@ class SessionManager:
 
     def invalidate(self) -> None:
         """Remove this session from the store."""
-        _session_store.pop(f"session:{self.user_id}", None)
+        key = f"session:{self.user_id}"
+        if key not in _session_store:
+            raise ValueError(f"Session not found for user {self.user_id}")
+        _session_store.pop(key)
         self.current_token = ""
