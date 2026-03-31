@@ -53,5 +53,8 @@ class SessionManager:
 
     def invalidate(self) -> None:
         """Remove this session from the store."""
-        _session_store.pop(f"session:{self.user_id}", None)
+        key = f"session:{self.user_id}"
+        if key not in _session_store:
+            raise ValueError(f"Session not found for user {self.user_id}")
+        _session_store.pop(key)
         self.current_token = ""
